@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Content Manager | J&amp;M Creations UK</title>
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="tb-left"><img src="assets/img/logo.png" alt="" class="logo"><div><strong id="siteTitle">J&amp;M Creations UK</strong><small>Content Manager</small></div></div>
+  <nav class="tabs" id="tabs"><button class="active" data-tab="items">Showcase items</button><button data-tab="settings">Site settings</button><button data-tab="publish">Publish</button></nav>
+  <div class="tb-right"><span class="status" id="status"></span><a class="btn" href="index.html?preview=1" target="_blank">Preview site</a><button class="btn primary" id="quickPublish">Publish</button></div>
+</header>
+<main class="wrap">
+  <section class="tab-panel" id="tab-items">
+    <div class="panel-head"><div><h1>Showcase items</h1><p class="muted" id="iCount"></p></div><button class="btn primary" id="addItem">+ Add item</button></div>
+    <div class="filters">
+      <input id="iSearch" type="search" placeholder="Search items">
+      <select id="iCat"><option value="">All categories</option></select>
+      <select id="iState"><option value="">Any status</option><option value="active">Visible</option><option value="hidden">Hidden</option><option value="featured">Featured</option></select>
+    </div>
+    <div class="list" id="itemRows"></div>
+  </section>
+  <section class="tab-panel" id="tab-settings" hidden>
+    <div class="panel-head"><div><h1>Site settings</h1><p class="muted">Changes save automatically as a draft. Publish to make them live.</p></div></div>
+    <div class="cols">
+      <div class="box"><h2>Branding</h2>
+        <label>Business name<input data-s="businessName"></label>
+        <label>Hero headline<input data-s="heroTitle"></label>
+        <label>Intro text<textarea data-s="tagline" rows="3"></textarea></label></div>
+      <div class="box"><h2>Enquiries</h2>
+        <label>Email address enquiries go to *<input data-s="email" type="email"></label>
+        <label>Phone (optional, shown in footer)<input data-s="phone" type="tel"></label>
+        <label>Form service endpoint (optional)<input data-s="formEndpoint" placeholder="https://formspree.io/f/xxxxxxx"><small class="muted"><b>Blank:</b> the form opens the visitor's email app, already addressed to you with the enquiry filled in.<br><b>Set:</b> enquiries are emailed to you directly, and visitors can still choose to use their own email app.</small></label>
+        <label>Response time message<input data-s="responseTime"></label></div>
+      <div class="box"><h2>Social links</h2>
+        <label>Instagram URL<input data-s="instagram"></label><label>Facebook URL<input data-s="facebook"></label><label>TikTok URL<input data-s="tiktok"></label></div>
+      <div class="box"><div class="box-head"><h2>Categories (services)</h2><button class="btn small" id="addCat">+ Category</button></div>
+        <p class="muted small">Click the image to change it. Highlights are comma separated.</p><div id="catRows"></div></div>
+      <div class="box wide"><div class="box-head"><h2>FAQ</h2><button class="btn small" id="addFaq">+ Question</button></div><div id="faqRows"></div></div>
+    </div>
+  </section>
+  <section class="tab-panel" id="tab-publish" hidden>
+    <div class="panel-head"><div><h1>Publish</h1><p class="muted">Push your changes to the live website.</p></div></div>
+    <div class="cols">
+      <div class="box"><h2>Option A: One-click publish to GitHub Pages</h2>
+        <p class="muted">Uploads new photos and <code>data/catalogue.js</code> to your repository. The live site updates about a minute later.</p>
+        <div class="row2"><label>GitHub username<input id="ghOwner" placeholder="your-username"></label><label>Repository<input id="ghRepo" placeholder="jm-creations"></label></div>
+        <div class="row2"><label>Branch<input id="ghBranch" placeholder="main"></label><label>Site folder in repo (blank = root)<input id="ghBase"></label></div>
+        <label>Fine-grained access token<input id="ghToken" type="password" autocomplete="off" placeholder="github_pat_..."><small class="muted">Limit it to this one repository with <b>Contents: Read and write</b> only. Stored only in this browser.</small></label>
+        <label class="check"><input type="checkbox" id="ghRemember"> Remember on this device</label>
+        <div class="btn-row"><button class="btn" id="ghTest">Test connection</button><button class="btn" id="ghPull">Pull latest from GitHub</button><button class="btn primary" id="ghPublish">Publish now</button></div>
+        <pre class="log" id="log" hidden></pre></div>
+      <div class="box"><h2>Option B: Manual upload</h2>
+        <p class="muted">For any other host. Downloads <code>catalogue.js</code> plus any new photos. Put photos in <code>assets/img/items/</code> and replace <code>data/catalogue.js</code>.</p>
+        <button class="btn" id="dlCatalogue">Download catalogue.js + new photos</button>
+        <h2 class="mt">Backup</h2><p class="muted">Full backup including unpublished photos.</p>
+        <div class="btn-row"><button class="btn" id="exportJson">Export backup (.json)</button><label class="btn">Import backup<input type="file" id="importJson" accept=".json,application/json" hidden></label></div>
+        <h2 class="mt">Draft</h2><p class="muted">Throw away all unpublished changes and reload the live content.</p>
+        <button class="btn danger" id="discard">Discard draft</button></div>
+    </div>
+  </section>
+</main>
+<dialog class="editor" id="editor">
+  <form id="iForm">
+    <div class="ed-head"><h2 id="edTitle">Edit item</h2><div class="btn-row"><button type="button" class="btn" id="edCancel">Cancel</button><button type="submit" class="btn primary">Save item</button></div></div>
+    <div class="ed-body">
+      <div class="ed-main">
+        <div class="box"><h3>Details</h3>
+          <label>Item name *<input name="name" required></label>
+          <div class="row2"><label>Category *<select name="category" required></select></label><label>Link id<input name="id" pattern="[a-z0-9\-]+" title="lowercase letters, numbers and dashes"><small class="muted">Used in share links. Auto-filled from the name.</small></label></div>
+          <label>Short summary (shown on cards)<input name="summary" maxlength="140"></label>
+          <label>Full description<textarea name="description" rows="5"></textarea></label></div>
+        <div class="box"><h3>Photos</h3>
+          <div class="drop" id="drop"><input type="file" id="imgInput" accept="image/*" multiple hidden>
+            <p><strong>Drop photos here</strong> or <button type="button" class="link" id="pickImg">browse</button></p>
+            <small class="muted">New photos are automatically placed on the same branded studio background as the rest of the site. First photo is the cover. Drag to reorder.</small></div>
+          <label class="check" style="margin-top:10px"><input type="checkbox" id="studioToggle" checked> Apply studio background to new photos</label>
+          <div class="thumbs" id="thumbs"></div></div>
+      </div>
+      <div class="ed-side">
+        <div class="box"><h3>Visibility</h3>
+          <label class="check"><input type="checkbox" name="active"> Show on website</label>
+          <label class="check"><input type="checkbox" name="featured"> Feature at the top</label></div>
+        <div class="box"><h3>Info shown to visitors</h3>
+          <label>Price guide (optional)<input name="priceGuide" placeholder="From £20"></label>
+          <label>Materials<input name="materials" placeholder="PLA, slate, wood..."></label>
+          <label>Typical turnaround<input name="leadTime" placeholder="3-5 working days"></label>
+          <label class="check"><input type="checkbox" name="personalisable"> Can be personalised</label></div>
+        <div class="box"><h3>Search tags</h3><label>Comma separated<input name="tags" placeholder="gift, cars, gaming"></label></div>
+      </div>
+    </div>
+  </form>
+</dialog>
+<div class="toast" id="toast"></div>
+<script src="data/catalogue.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/admin.js"></script>
+</body>
+</html>
